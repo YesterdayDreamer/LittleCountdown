@@ -1,6 +1,6 @@
 # 来源与联网说明
 
-LittleCountdown 是独立桌面工具。项目代码采用 GPL-3.0-only。Windows、.NET Framework 和系统字体由本机提供。项目标识随源码提供，未打包第三方游戏图标、上游站点内容或真实活动缓存。
+LittleCountdown 是独立桌面工具。项目代码采用 GPL-3.0-only。Windows、.NET Framework 和系统字体由本机提供。项目标识随源码提供。README 截图展示了实际活动名称与截止时间，相关内容属于各自权利人。公开版未附带个人倒数、账户信息或活动缓存。
 
 ## 活动来源
 
