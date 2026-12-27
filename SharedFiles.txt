@@ -1,0 +1,16 @@
+BlueArchiveOfficialParser.cs
+DesktopIntegration.cs
+DesktopVisibilityGuard.cs
+ExtraGamesTests.cs
+GameEventMerger.cs
+GameEventMergeTests.cs
+GameEventProviders.cs
+GameEventRecurring.cs
+GameEventRefreshTests.cs
+GameEvents.cs
+GameEventService.cs
+HoyoAnnouncementProvider.cs
+HoyoAnnouncementTests.cs
+HypergryphAnnouncementProvider.cs
+HypergryphAnnouncementTests.cs
+IndependentActivityProviders.cs

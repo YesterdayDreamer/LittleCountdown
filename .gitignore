@@ -1,0 +1,32 @@
+# Local state, subscriptions, reports and backups
+[Dd]ata/
+[Bb]ackups/
+[Ww]ork/
+*.log
+*.tmp
+*.bak
+*.corrupt-*
+.env*
+*.user
+*.suo
+.vs/
+.vscode/
+[Ii]conSources.md
+[Ss]ource/GameIcons/
+**/calendar-settings.json*
+**/countdowns*.json*
+**/game-events-cache.json*
+**/codex-deadlines.json*
+# Build and test output
+[Bb]in/
+[Oo]bj/
+GuardTests/
+[Dd]ist/
+*.exe
+*.dll
+*.pdb
+*.zip
+Source/app.ico
+Thumbs.db
+Desktop.ini
+Source/app-logo.png

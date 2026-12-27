@@ -1,0 +1,19 @@
+﻿<Viewbox xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Stretch="Uniform">
+  <!-- Optical size for the tray. Larger dial, fewer edges, solid strokes. -->
+  <Canvas Width="32" Height="32">
+    <Rectangle Width="32" Height="32" RadiusX="8" RadiusY="8">
+      <Rectangle.Fill>
+        <LinearGradientBrush StartPoint=".2,0" EndPoint=".72,1">
+          <GradientStop Offset="0" Color="#41B2AE"/>
+          <GradientStop Offset="1" Color="#205C7F"/>
+        </LinearGradientBrush>
+      </Rectangle.Fill>
+    </Rectangle>
+    <Rectangle Canvas.Left="3" Canvas.Top="5" Width="26" Height="24" RadiusX="5" RadiusY="5" Fill="#FFFEF5"/>
+    <Path Data="M3,9 Q3,5 8,5 H24 Q29,5 29,9 V10 H3Z" Fill="#D2F0ED"/>
+    <Path Data="M10,3.25 V7.2 M22,3.25 V7.2" Stroke="#FFD18A" StrokeThickness="3.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+    <Path Data="M17.6,25.25 A6.95,6.95 0 1 1 20.8,13.5" Stroke="#237783" StrokeThickness="2.65" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+    <Path Data="M22.9,17.4 A6.95,6.95 0 0 1 21.5,22.8" Stroke="#E79246" StrokeThickness="2.65" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+    <Path Data="M13,18.3 L15.25,20.5 L19.1,16.25" Stroke="#164F67" StrokeThickness="2.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+  </Canvas>
+</Viewbox>
