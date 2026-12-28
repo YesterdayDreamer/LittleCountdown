@@ -1,6 +1,6 @@
 # 小倒数 · LittleCountdown
 
-**[下载 Windows x64 便携版](docs/download.md)** · [v2.6.0 发布说明](docs/releases/v2.6.0.md) · [GPL-3.0-only](LICENSE) · [English](README.en.md)
+**[下载 Windows x64 便携版](https://github.com/yesterdaydreamer/LittleCountdown/releases/latest)** · [v2.6.0 发布说明](docs/releases/v2.6.0.md) · [GPL-3.0-only](LICENSE) · [English](README.en.md)
 
 小倒数是一张常驻 Windows 桌面的倒数清单。你可以只用它记自己的事，也可以把订阅日历、游戏活动和 Codex 周限额重置加进来，和个人待办一起**按剩余时间分组**。
 

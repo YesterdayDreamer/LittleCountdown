@@ -1,6 +1,6 @@
 # LittleCountdown
 
-**[Windows x64 download](docs/download.md)** · [v2.6.0 notes (中文)](docs/releases/v2.6.0.md) · [GPL-3.0-only](LICENSE) · [简体中文](README.md)
+**[Windows x64 download](https://github.com/yesterdaydreamer/LittleCountdown/releases/latest)** · [v2.6.0 notes (中文)](docs/releases/v2.6.0.md) · [GPL-3.0-only](LICENSE) · [简体中文](README.md)
 
 A Windows desktop widget that shows how much time you have left. Keep personal reminders, read-only calendar events, game deadlines and Codex quota resets in one list. You can use personal countdowns entirely offline.
 
