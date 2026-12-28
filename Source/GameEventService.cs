@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -120,7 +120,7 @@ namespace LittleCountdown
         private GameEventSyncSnapshot GetSnapshotInternal(IEnumerable<string> games, IDictionary<string, string> servers,
             IDictionary<string, string> sources, bool includeRecurring)
         {
-            string[] requested = NormalizeGames(games);
+            string[] requested = NormalizeGames(games, servers);
             if (requested.Length == 0) return new GameEventSyncSnapshot(new List<GameEvent>());
             lock (_gate)
             {
@@ -130,9 +130,8 @@ namespace LittleCountdown
                     if (requested.Length > 0 && !requested.Any(delegate(string game) { return string.Equals(game, record.Game, StringComparison.OrdinalIgnoreCase); })) continue;
                     string selectedServer = GetServer(record.Game, servers);
                     if (!string.Equals(selectedServer, record.Server ?? "CN", StringComparison.OrdinalIgnoreCase)) continue;
-                    string selectedSources = GetSources(record.Game, sources);
                     if (record.Events == null) continue;
-                    string[] selected = selectedSources.Split(',');
+                    string[] selected = GetSources(record.Game, sources, selectedServer);
                     foreach (GameEvent item in record.Events)
                     {
                         GameEvent copy=SelectedCopy(item,selected,record.IsStale);
@@ -163,9 +162,10 @@ namespace LittleCountdown
                     .OrderBy(e => e.EndAt ?? DateTime.MaxValue).ThenBy(e => e.Game).ThenBy(e => e.Title));
                 foreach (string game in requested)
                 {
-                    var record = FindRecord(game,GetServer(game, servers));
+                    string server = GetServer(game, servers);
+                    var record = FindRecord(game, server);
                     if (record == null) continue;
-                    foreach (string id in GameEventSourceOptions.ParseSelection(game, GetSources(game, sources)))
+                    foreach (string id in GetSources(game, sources, server))
                     {
                         var state = State(record, id);
                         if (state != null && state.Failed)
@@ -192,13 +192,14 @@ namespace LittleCountdown
         public bool ShouldRefresh(IEnumerable<string> games, IDictionary<string, string> servers,
             IDictionary<string, string> sources, int refreshHours, DateTime now)
         {
-            string[] requested = NormalizeGames(games);
+            string[] requested = NormalizeGames(games, servers);
             lock (_gate)
             {
                 foreach (string game in requested)
                 {
-                    var record = FindRecord(game, GetServer(game, servers));
-                    if (GameEventSourceOptions.ParseSelection(game, GetSources(game, sources))
+                    string server = GetServer(game, servers);
+                    var record = FindRecord(game, server);
+                    if (GetSources(game, sources, server)
                         .Any(id => Due(record, id, now, refreshHours))) return true;
                 }
             }
@@ -233,7 +234,7 @@ namespace LittleCountdown
         public void RefreshAsync(IEnumerable<string> games, IDictionary<string, string> servers,
             IDictionary<string, string> sources, int refreshHours, bool force, Action<GameEventSyncSnapshot> completed)
         {
-            string[] requested = NormalizeGames(games);
+            string[] requested = NormalizeGames(games, servers);
             Dictionary<string, string> selectedServers = CopyServers(servers);
             Dictionary<string, string> selectedSources = CopySources(sources);
             var catalog = GameEventExtensions.Version;
@@ -364,8 +365,9 @@ namespace LittleCountdown
             {
                 if (catalog != GameEventExtensions.Version) return;
                 string server = GetServer(game, servers);
-                string selection = GetSources(game, sources);
-                string[] providerIds = GameEventSourceOptions.ParseSelection(game, selection);
+                if (server == null) return;
+                string[] providerIds = GetSources(game, sources, server);
+                string selection = string.Join(",", providerIds);
                 if (!force)
                 {
                     lock (_gate)
@@ -579,9 +581,10 @@ namespace LittleCountdown
             });
         }
 
-        private static string[] NormalizeGames(IEnumerable<string> games)
+        private static string[] NormalizeGames(IEnumerable<string> games, IDictionary<string, string> servers)
         {
-            return (games ?? GameIds.DefaultGames).Where(IsKnownGame).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            return (games ?? GameIds.DefaultGames).Where(IsKnownGame)
+                .Where(game => GetServer(game, servers) != null).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         }
 
         private static Dictionary<string, string> CopyServers(IDictionary<string, string> servers)
@@ -600,11 +603,14 @@ namespace LittleCountdown
             return copy;
         }
 
-        private static string GetSources(string game, IDictionary<string, string> sources)
+        private static string[] GetSources(string game, IDictionary<string, string> sources, string server)
         {
             string source = null;
             if (sources != null) sources.TryGetValue(game, out source);
-            return GameEventSourceOptions.NormalizeSelection(game, source);
+            string[] selection = GameEventSourceOptions.ParseSelection(game, source);
+            if (game != GameIds.BlueArchive || server == "CN") return selection;
+            // Never run the CN announcement reader abroad or enable an unselected replacement.
+            return selection.Where(id => id != "bluearchive-official").ToArray();
         }
 
         private static string GetServer(string game, IDictionary<string, string> servers)
@@ -612,9 +618,9 @@ namespace LittleCountdown
             string server = null;
             if (servers != null) servers.TryGetValue(game, out server);
             if (string.IsNullOrWhiteSpace(server)) server = GameEventExtensions.Server(game);
-            if (!GameServerOptions.ForGame(game).Any(delegate(string option) { return string.Equals(option, server, StringComparison.OrdinalIgnoreCase); }))
-                server = GameEventExtensions.Server(game);
-            return server;
+            // A saved region can lose coverage. Never substitute another region's deadlines.
+            return GameServerOptions.ForGame(game).FirstOrDefault(option =>
+                string.Equals(option, server, StringComparison.OrdinalIgnoreCase));
         }
 
         private static bool IsKnownGame(string game)

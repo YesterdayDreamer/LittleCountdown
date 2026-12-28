@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace LittleCountdown
 {
@@ -9,9 +9,7 @@ namespace LittleCountdown
         internal static string Server(string game) { return "CN"; }
         internal static string[] Servers(string game)
         {
-            // Keep the existing region choice on upgrade, even for legacy feeds.
-            if (game == GameIds.Arknights || game == GameIds.Endfield) return new[] { "CN", "Global" };
-            return GameServerOptions.AllServers;
+            return game == GameIds.BlueArchive ? GameServerOptions.AllServers : new[] { "CN" };
         }
         internal static IEnumerable<GameEventProvider> Providers() { yield break; }
         internal static GameEventProvider Find(string game, string id) { return null; }

@@ -14,3 +14,4 @@ HoyoAnnouncementTests.cs
 HypergryphAnnouncementProvider.cs
 HypergryphAnnouncementTests.cs
 IndependentActivityProviders.cs
+ReleaseUpdates.cs

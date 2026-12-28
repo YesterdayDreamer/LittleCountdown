@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent $MyInvocation.MyCommand.Path
 $bin = Join-Path $project 'bin'
 New-Item -ItemType Directory -Force -Path $bin | Out-Null
@@ -82,6 +82,23 @@ $arguments = @('/nologo', '/codepage:65001', '/target:winexe', '/platform:x64', 
     ('/out:' + (Join-Path $bin 'LittleCountdown.exe')),
     ('/win32manifest:' + (Join-Path $project 'app.manifest')))
 $arguments += '/win32icon:' + $iconFile
+# A release is tied to a specific public owner. Local source builds can stay unbound.
+$ownerFile = Join-Path $project 'GitHubOwner.txt'
+if (Test-Path -LiteralPath $ownerFile -PathType Leaf) {
+    $owner = [IO.File]::ReadAllText($ownerFile).Trim()
+} elseif ($env:GITHUB_REPOSITORY -match '^([^/]+)/LittleCountdown$') {
+    $owner = $Matches[1]
+} else {
+    $owner = ''
+}
+if ($owner) {
+    if ($owner.Length -gt 39 -or $owner.Contains('--') -or $owner -notmatch '^[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?$') {
+        throw 'Invalid GitHub owner.'
+    }
+    $stamp = Join-Path $bin 'release-owner.resource'
+    [IO.File]::WriteAllText($stamp, $owner, [Text.Encoding]::ASCII)
+    $arguments += '/resource:' + $stamp + ',GitHubOwner'
+}
 $arguments += '/resource:' + $iconFile + ',TileIcon'
 $arguments += '/resource:' + (Join-Path $project 'app-logo-small.xaml') + ',TitleMark'
 foreach ($reference in $references) { $arguments += '/reference:' + $reference }

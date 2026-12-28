@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -145,6 +145,9 @@ namespace LittleCountdown
         private readonly ComboBox _recurrenceTypeBox;
         private readonly ComboBox _recurrenceValueBox;
         private readonly ComboBox _recurrenceUnitBox;
+        private readonly CountdownItem _editingItem;
+        private readonly TextBlock _dateLabel;
+        private readonly TextBlock _anniversaryPreview;
 
         public string ItemTitle { get; private set; }
         public DateTime TargetDate { get; private set; }
@@ -158,6 +161,7 @@ namespace LittleCountdown
 
         public EditCountdownDialog(CountdownItem item)
         {
+            _editingItem = item;
             bool editing = item != null;
             UiFactory.ConfigureDialog(this, editing ? "编辑倒数" : "新建倒数", 440, editing ? 535 : 570);
 
@@ -193,12 +197,13 @@ namespace LittleCountdown
             root.Children.Add(titlePanel);
 
             StackPanel datePanel = new StackPanel();
-            datePanel.Children.Add(UiFactory.Label("目标日期"));
+            _dateLabel = UiFactory.Label("目标日期");
+            datePanel.Children.Add(_dateLabel);
             _datePicker = new DatePicker
             {
                 Height = 34,
                 FontSize = 14,
-                SelectedDate = editing ? item.TargetDate.Date : DateTime.Today.AddDays(1)
+                SelectedDate = editing ? AnniversaryRules.Origin(item) : DateTime.Today.AddDays(1)
             };
             datePanel.Children.Add(_datePicker);
             Grid.SetRow(datePanel, 2);
@@ -280,6 +285,7 @@ namespace LittleCountdown
             _recurrenceTypeBox.Items.Add(new ComboBoxItem { Content = "每月指定日期", Tag = RecurrenceRules.MonthlyDay });
             _recurrenceTypeBox.Items.Add(new ComboBoxItem { Content = "每月最后一天", Tag = RecurrenceRules.MonthlyEnd });
             _recurrenceTypeBox.Items.Add(new ComboBoxItem { Content = "每隔一段时间", Tag = RecurrenceRules.Interval });
+            _recurrenceTypeBox.Items.Add(new ComboBoxItem { Content = "周年纪念日", Tag = RecurrenceRules.Anniversary });
             string initialType = editing && !string.IsNullOrWhiteSpace(item.RecurrenceType) ? item.RecurrenceType : RecurrenceRules.None;
             foreach (ComboBoxItem option in _recurrenceTypeBox.Items)
             {
@@ -297,6 +303,13 @@ namespace LittleCountdown
             _recurrenceUnitBox.Items.Add(new ComboBoxItem { Content = "分钟", Tag = RecurrenceRules.UnitMinute });
             Grid.SetColumn(_recurrenceUnitBox, 2);
             recurrenceGrid.Children.Add(_recurrenceUnitBox);
+            _anniversaryPreview = UiFactory.Label(string.Empty);
+            _anniversaryPreview.Margin = new Thickness(12, 0, 0, 0);
+            _anniversaryPreview.VerticalAlignment = VerticalAlignment.Center;
+            Grid.SetColumn(_anniversaryPreview, 1);
+            Grid.SetColumnSpan(_anniversaryPreview, 2);
+            recurrenceGrid.Children.Add(_anniversaryPreview);
+            _datePicker.SelectedDateChanged += delegate { UpdateAnniversaryPreview(); };
             _recurrenceTypeBox.SelectionChanged += delegate
             {
                 string type = GetSelectedRecurrenceType();
@@ -363,7 +376,17 @@ namespace LittleCountdown
             ComboBoxItem recurrenceValue = _recurrenceValueBox.SelectedItem as ComboBoxItem;
             RecurrenceValue = recurrenceValue == null ? 0 : Convert.ToInt32(recurrenceValue.Tag);
             RecurrenceUnit = GetSelectedRecurrenceUnit();
-            TargetDate = RecurrenceRules.AlignOnOrAfter(TargetDate, RecurrenceType, RecurrenceValue);
+            if (RecurrenceType == RecurrenceRules.Anniversary)
+            {
+                if (TargetDate.Year == 9999)
+                {
+                    MessageBox.Show(this, "请选择 9999 年之前的纪念起始日。", "小倒数", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
+                RecurrenceValue = AnniversaryRules.DateKey(TargetDate);
+                TargetDate = AnniversaryRules.ForEditor(_editingItem, TargetDate, DateTime.Today);
+            }
+            else TargetDate = RecurrenceRules.AlignOnOrAfter(TargetDate, RecurrenceType, RecurrenceValue);
             if (HasTime)
             {
                 TargetDate = TargetDate.AddHours(_hourBox.SelectedIndex).AddMinutes(_minuteBox.SelectedIndex);
@@ -438,13 +461,33 @@ namespace LittleCountdown
             return option == null ? RecurrenceRules.UnitDay : Convert.ToString(option.Tag);
         }
 
+        private void UpdateAnniversaryPreview()
+        {
+            bool anniversary = GetSelectedRecurrenceType() == RecurrenceRules.Anniversary;
+            _dateLabel.Text = anniversary ? "纪念起始日（填写最初的日期）" : "目标日期";
+            _anniversaryPreview.Visibility = anniversary ? Visibility.Visible : Visibility.Collapsed;
+            if (!anniversary) return;
+            _anniversaryPreview.Text = "请选择纪念起始日";
+            if (!_datePicker.SelectedDate.HasValue) return;
+            DateTime origin = _datePicker.SelectedDate.Value;
+            if (origin.Month == 2 && origin.Day == 29)
+                _dateLabel.Text = "纪念起始日（平年按 2 月 28 日计算）";
+            DateTime next = AnniversaryRules.ForEditor(_editingItem, origin, DateTime.Today);
+            _anniversaryPreview.Text = next.ToString("yyyy-MM-dd") + "  ·  " + AnniversaryRules.Caption(origin, next);
+        }
+
         private void UpdateRecurrenceTimeRequirement()
         {
+            UpdateAnniversaryPreview();
+            bool anniversary = GetSelectedRecurrenceType() == RecurrenceRules.Anniversary;
             bool needsTime = GetSelectedRecurrenceType() == RecurrenceRules.Interval &&
                 (GetSelectedRecurrenceUnit() == RecurrenceRules.UnitHour || GetSelectedRecurrenceUnit() == RecurrenceRules.UnitMinute);
             if (needsTime) _hasTimeBox.IsChecked = true;
-            _hasTimeBox.IsEnabled = !needsTime;
-            _hasTimeBox.ToolTip = needsTime ? "按小时或分钟重复必须设置起始时间" : null;
+            if (anniversary) _hasTimeBox.IsChecked = false;
+            _hasTimeBox.IsEnabled = !needsTime && !anniversary;
+            _hasTimeBox.ToolTip = needsTime ? "按小时或分钟重复必须设置起始时间" :
+                (anniversary ? "纪念日全天显示，可单独选择提醒时间" : null);
+            _reminderBox.Content = anniversary ? "纪念日提醒" : "到期日提醒";
             UpdateTimeControls();
         }
 
@@ -652,6 +695,16 @@ namespace LittleCountdown
                     serverBox.Items.Add(new ComboBoxItem { Content = GameServerOptions.GetDisplayName(server), Tag = server });
                 foreach (ComboBoxItem option in serverBox.Items)
                     if (string.Equals(Convert.ToString(option.Tag), selectedServer, StringComparison.OrdinalIgnoreCase)) { serverBox.SelectedItem = option; break; }
+                if (serverBox.SelectedIndex < 0 && !string.IsNullOrEmpty(selectedServer))
+                {
+                    // Show the saved region but never silently replace it or offer it to new users.
+                    var saved = new ComboBoxItem {
+                        Content = (selectedServer == "JP" ? "日服" : "国际服") + " · 暂停",
+                        Tag = selectedServer, IsEnabled = false
+                    };
+                    serverBox.Items.Add(saved);
+                    serverBox.SelectedItem = saved;
+                }
                 if (serverBox.SelectedIndex < 0) serverBox.SelectedIndex = 0;
                 WrapPanel sourcePanel = new WrapPanel { Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
                 string selectedSources = null;
@@ -682,6 +735,20 @@ namespace LittleCountdown
                     sourceBoxes.Add(sourceBox);
                     sourcePanel.Children.Add(sourceBox);
                 }
+                var paused = new TextBlock { Text = "原区服暂无来源，切换后恢复同步", TextWrapping = TextWrapping.Wrap };
+                sourcePanel.Children.Add(paused);
+                Action updateSources = delegate
+                {
+                    var choice = serverBox.SelectedItem as ComboBoxItem;
+                    string region = choice == null ? "CN" : Convert.ToString(choice.Tag);
+                    bool supported = GameServerOptions.ForGame(game).Contains(region);
+                    var available = GameEventSourceOptions.BuiltIns(game, region);
+                    foreach (var box in sourceBoxes)
+                        box.Visibility = supported && available.Contains((string)box.Tag) ? Visibility.Visible : Visibility.Collapsed;
+                    paused.Visibility = supported ? Visibility.Collapsed : Visibility.Visible;
+                };
+                serverBox.SelectionChanged += delegate { updateSources(); };
+                updateSources();
                 serverBox.IsEnabled = gameBox.IsChecked == true;
                 sourcePanel.IsEnabled = gameBox.IsChecked == true;
                 gameBox.Checked += delegate { serverBox.IsEnabled = true; sourcePanel.IsEnabled = true; };
@@ -743,10 +810,20 @@ namespace LittleCountdown
                 {
                     ComboBoxItem server = _gameServerBoxes[game].SelectedItem as ComboBoxItem;
                     GameServers[game] = server == null ? "CN" : Convert.ToString(server.Tag);
+                    bool supported = GameServerOptions.ForGame(game).Contains(GameServers[game]);
                     string[] selectedSources = _gameSourceBoxes[game]
-                        .Where(delegate(CheckBox source) { return source.IsChecked == true; })
+                        .Where(source => source.IsChecked == true && (!supported || source.Visibility == Visibility.Visible))
                         .Select(delegate(CheckBox source) { return Convert.ToString(source.Tag); })
                         .ToArray();
+                    if (supported && selectedSources.Length == 0)
+                    {
+                        if (GameEventsEnabled && _gameBoxes[game].IsChecked == true)
+                        {
+                            MessageBox.Show(this, "请为" + GameIds.GetDisplayName(game) + "选择至少一个可用的信息源。", "游戏活动");
+                            return;
+                        }
+                        selectedSources = GameEventSourceOptions.BuiltIns(game, GameServers[game]);
+                    }
                     GameEventSources[game] = GameEventSourceOptions.NormalizeSelection(game, string.Join(",", selectedSources));
                     if (_gameBoxes[game].IsChecked == true) EnabledGames.Add(game);
                 }

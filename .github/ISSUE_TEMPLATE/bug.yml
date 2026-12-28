@@ -1,0 +1,43 @@
+name: 报告程序问题
+description: 程序崩溃、显示异常、提醒或设置问题。
+title: "[故障] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        此处内容将公开。请勿粘贴个人配置、完整日志、私人订阅地址或令牌。请先遮住截图里的账号和个人日程。
+  - type: input
+    id: version
+    attributes:
+      label: 应用版本
+      description: 例如 小倒数 2.6.0，请注明便携版或自行编译。
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows 版本与显示环境
+      description: 请填写 Windows 版本，显示问题请补充屏幕数量、缩放比例及桌面整理软件。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 请从打开程序开始描述，注明能否稳定复现。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 实际和预期结果
+      description: 请说明发生了什么，以及你期望看到什么。
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: 其他线索
+      description: 若磁贴消失，说明是否刚使用 Win+D、切换屏幕或唤醒，以及点击托盘后是否恢复。
+    validations:
+      required: false

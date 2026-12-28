@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
@@ -65,6 +65,8 @@ namespace LittleCountdown
             _initializing = true;
             _storage = new StorageService();
             _data = LoadCountdownData(_storage);
+            _calendars = new IcsSubscriptions(_storage.DataDirectoryPath);
+            _calendars.Changed += RefreshList;
             _codexCachePath = Path.Combine(_storage.DataDirectoryPath, "codex-deadlines.json");
             if (_data.Settings.ShowCodexDeadlines)
             {
@@ -285,6 +287,7 @@ namespace LittleCountdown
             Grid bar = new Grid { Margin = new Thickness(15, 1, 15, 3) };
             bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             StackPanel modes = new StackPanel { Orientation = Orientation.Horizontal };
             _dayModeButton = ModeButton("日", "Day");
@@ -305,6 +308,9 @@ namespace LittleCountdown
             };
             Grid.SetColumn(_deadlineSortButton, 1);
             bar.Children.Add(_deadlineSortButton);
+            var calendar = CalendarButton();
+            Grid.SetColumn(calendar, 2);
+            bar.Children.Add(calendar);
 
             _periodText = new TextBlock
             {
@@ -313,7 +319,7 @@ namespace LittleCountdown
                 HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Center
             };
-            Grid.SetColumn(_periodText, 2);
+            Grid.SetColumn(_periodText, 3);
             bar.Children.Add(_periodText);
             return bar;
         }
@@ -499,6 +505,7 @@ namespace LittleCountdown
             List<GameEvent> gameEvents = FilterGameEvents(allGameEvents, _data.Settings.DisplayMode, now)
                 .Where(delegate(GameEvent item) { return !item.IsCompleted; }).ToList();
             List<CountdownItem> active = CountdownRules.FilterActive(_data.Items, _data.Settings.DisplayMode, now);
+            var upcoming = _calendars.Upcoming(_data.Settings.DisplayMode, now);
             string codexSyncNote = codexItems.Count > 0 && (_codexUsingCache || _codexReadFailed)
                 ? "上次同步 " + _codexSnapshot.SyncedAt.ToLocalTime().ToString("MM-dd HH:mm")
                 : string.Empty;
@@ -512,17 +519,22 @@ namespace LittleCountdown
                     var bandCodex = codexItems.Where(item => CountdownVisualRules.GetBand(CountdownVisualRules.GetDeadline(item), now) == band).ToList();
                     var bandGames = gameEvents.Where(item => CountdownVisualRules.GetBand(item.EndAt, now) == band).ToList();
                     var bandPersonal = active.Where(item => CountdownVisualRules.GetBand(CountdownVisualRules.GetDeadline(item), now) == band).ToList();
-                    if (bandCodex.Count + bandGames.Count + bandPersonal.Count == 0) continue;
-                    _itemsPanel.Children.Add(BuildDeadlineBandHeading(band, bandCodex.Count + bandGames.Count + bandPersonal.Count));
-                    RenderCountdownSections(bandCodex, bandGames, bandPersonal, codexSyncNote, now, true);
+                    var bandCalendars = upcoming.Where(row => CountdownVisualRules.GetBand(CountdownVisualRules.GetDeadline(row.Item), now) == band).ToList();
+                    int count = bandCodex.Count + bandGames.Count + bandPersonal.Count + bandCalendars.Count;
+                    if (count == 0) continue;
+                    _itemsPanel.Children.Add(BuildDeadlineBandHeading(band, count));
+                    RenderCountdownSections(bandCodex, bandGames, bandPersonal, bandCalendars, codexSyncNote, now, true);
                 }
             }
-            else RenderCountdownSections(codexItems, gameEvents, active, codexSyncNote, now, false);
+            else RenderCountdownSections(codexItems, gameEvents, active, upcoming, codexSyncNote, now, false);
 
-            bool empty = active.Count == 0 && gameEvents.Count == 0 && codexItems.Count == 0;
+            int total = active.Count + gameEvents.Count + codexItems.Count + upcoming.Count;
+            bool empty = total == 0;
             _emptyText.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
             _emptyText.Text = empty ? "当前范围没有事项\n点击右上角 + 添加" : string.Empty;
-            var status = new List<string> { "范围内 " + (active.Count + gameEvents.Count + codexItems.Count) + " 项" };
+            var status = new List<string> { "范围内 " + total + " 项" };
+            if (_calendars.StorageWarning != null) status.Add("日历配置异常");
+            else if (_calendars.Feeds.Any(feed => feed.Enabled && feed.Failed)) status.Add("日历同步失败");
             if (_data.Settings.GameEventsEnabled && _gameEventSnapshot != null)
             {
                 string note = _gameEventSnapshot.GetStatusText();
@@ -531,12 +543,14 @@ namespace LittleCountdown
             if (_data.Settings.ShowCodexDeadlines && _codexReadFailed && codexItems.Count == 0) status.Add("Codex 暂未同步");
             _footerText.Text = string.Join("  ·  ", status);
             _footerText.ToolTip = _footerText.Text + "\n个人倒数 " + active.Count + "  ·  游戏活动 " + gameEvents.Count + "  ·  Codex " + codexItems.Count;
+            if (_calendars.Feeds.Any()) _footerText.ToolTip += "  ·  日历 " + upcoming.Count;
         }
 
         private void RenderCountdownSections(List<CountdownItem> codexItems, List<GameEvent> gameEvents,
-            List<CountdownItem> personal, string codexSyncNote, DateTime now, bool sortByDeadline)
+            List<CountdownItem> personal, List<IcsUpcoming> upcoming, string codexSyncNote, DateTime now, bool sortByDeadline)
         {
             var sections = new List<KeyValuePair<DateTime?, Action>>();
+            AddCalendarSections(sections, upcoming, now);
             if (codexItems.Count > 0)
                 sections.Add(new KeyValuePair<DateTime?, Action>(CountdownVisualRules.GetDeadline(codexItems[0]), delegate
                 {
@@ -560,7 +574,7 @@ namespace LittleCountdown
             if (personal.Count > 0)
                 sections.Add(new KeyValuePair<DateTime?, Action>(personal.Min(item => CountdownVisualRules.GetDeadline(item)), delegate
                 {
-                    if (sortByDeadline || gameEvents.Count > 0 || codexItems.Count > 0)
+                    if (sortByDeadline || gameEvents.Count > 0 || codexItems.Count > 0 || upcoming.Count > 0)
                         _itemsPanel.Children.Add(BuildSectionHeading("我的倒数"));
                     foreach (CountdownItem item in personal) _itemsPanel.Children.Add(BuildItemRow(item, now));
                 }));
@@ -1015,6 +1029,8 @@ namespace LittleCountdown
             string recurrenceText = RecurrenceRules.GetText(item);
             if (!string.IsNullOrWhiteSpace(recurrenceText)) detail += "  ·  " + recurrenceText;
             string tip = item.Title + "\n" + detail;
+            if (item.RecurrenceType == RecurrenceRules.Anniversary)
+                tip += "\n纪念起始日 " + AnniversaryRules.Origin(item).ToString("yyyy-MM-dd");
             if (!readOnly) tip += "\n双击编辑，右键查看更多操作";
             Button pin = null;
             Action complete = null;
@@ -1290,6 +1306,7 @@ namespace LittleCountdown
             UpdateTrayText();
             BeginGameEventSync();
             BeginCodexSync();
+            _calendars.RefreshDue();
         }
 
         private void BeginCodexSync()
@@ -1472,6 +1489,11 @@ namespace LittleCountdown
                 e.Handled = true;
                 AddItem();
             }
+            else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.I)
+            {
+                e.Handled = true;
+                OpenCalendars();
+            }
             else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Z && _deleted.Count > 0)
             {
                 e.Handled = true;
@@ -1491,6 +1513,7 @@ namespace LittleCountdown
             if (_lastRenderedMinute != currentMinute)
             {
                 _lastRenderedMinute = currentMinute;
+                _calendars.RefreshDue();
                 if (_data.Settings.GameEventsEnabled && !_gameEventSyncInFlight)
                     BeginGameEventSync();
                 else RefreshList();
@@ -1503,8 +1526,10 @@ namespace LittleCountdown
         {
             DateTime now = DateTime.Now;
             bool changed = false;
+            bool advanced = false;
             foreach (CountdownItem item in _data.Items)
             {
+                if (AnniversaryRules.Advance(item, now)) advanced = true;
                 if (item.IsCompleted || !item.ReminderEnabled || item.ReminderFired) continue;
                 DateTime? reminder = item.GetReminderDateTime();
                 if (!reminder.HasValue || reminder.Value > now) continue;
@@ -1513,12 +1538,14 @@ namespace LittleCountdown
                 changed = true;
                 if (now - reminder.Value <= TimeSpan.FromHours(24) && _notifyIcon != null)
                 {
-                    _notifyIcon.BalloonTipTitle = reminder.Value.Date == now.Date ? "今天到期" : "已到期";
+                    _notifyIcon.BalloonTipTitle = item.RecurrenceType == RecurrenceRules.Anniversary
+                        ? RecurrenceRules.GetText(item) : (reminder.Value.Date == now.Date ? "今天到期" : "已到期");
                     _notifyIcon.BalloonTipText = item.Title;
                     _notifyIcon.ShowBalloonTip(6000);
                 }
             }
-            if (changed) SaveData();
+            if (changed || advanced) SaveData();
+            if (advanced) RefreshList();
         }
 
         private void InitializeTray()
@@ -1558,6 +1585,7 @@ namespace LittleCountdown
             menu.Items.Add(_traySettingsItem);
             menu.Items.Add(restore);
             menu.Items.Add(diagnostics);
+            menu.Items.Add(ReleaseUpdates.TrayItem(Dispatcher));
             menu.Items.Add(new Forms.ToolStripSeparator());
             menu.Items.Add(_trayDesktopItem);
             menu.Items.Add(_trayAutoStartItem);

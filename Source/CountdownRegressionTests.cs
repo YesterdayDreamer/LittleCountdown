@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 
@@ -52,6 +52,7 @@ namespace LittleCountdown
                 var data = storage.Load();
                 data.Items.Add(new CountdownItem { Title = "test" });
                 data.Settings.GameEventsEnabled = true;
+                data.Settings.GameServers[GameIds.Genshin] = "JP";
                 data.Settings.CodexDeadlinesEnabled = null;
                 storage.Save(data);
                 string path = storage.DataFilePath;
@@ -69,6 +70,7 @@ namespace LittleCountdown
                 Check(failed && File.ReadAllBytes(path).SequenceEqual(original), "never save after failed load");
                 data = storage.Load();
                 Check(data.Items.Count == 1 && data.Settings.ShowCodexDeadlines && data.Settings.GameEventsEnabled, "legacy preferences");
+                Check(data.Settings.GameServers[GameIds.Genshin] == "JP", "preserve paused region on load");
                 data.Items[0].Title = "modified";
                 using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
                 {

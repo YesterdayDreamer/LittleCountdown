@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Runtime.Serialization.Json;
@@ -207,7 +207,7 @@ namespace LittleCountdown
             {
                 string server;
                 if (!data.Settings.GameServers.TryGetValue(game, out server) ||
-                    !GameServerOptions.ForGame(game).Any(delegate(string option) { return string.Equals(option, server, StringComparison.OrdinalIgnoreCase); }))
+                    !GameServerOptions.AllServers.Any(delegate(string option) { return string.Equals(option, server, StringComparison.OrdinalIgnoreCase); }))
                     data.Settings.GameServers[game] = "CN";
             }
             if (data.Settings.GameEventSources == null)

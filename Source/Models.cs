@@ -230,6 +230,7 @@ namespace LittleCountdown
     {
         public const string None = "None";
         public const string Weekly = "Weekly";
+        public const string Anniversary = "Anniversary";
         public const string MonthlyDay = "MonthlyDay";
         public const string MonthlyEnd = "MonthlyEnd";
         public const string Interval = "Interval";
@@ -245,6 +246,7 @@ namespace LittleCountdown
         public static DateTime AlignOnOrAfter(DateTime date, string recurrenceType, int value)
         {
             date = date.Date;
+            if (recurrenceType == Anniversary) return AnniversaryRules.OnOrAfter(date, value);
             if (recurrenceType == Weekly)
             {
                 int weekday = Math.Max(0, Math.Min(6, value));
@@ -303,6 +305,7 @@ namespace LittleCountdown
         public static string GetText(CountdownItem item)
         {
             if (!IsRecurring(item)) return string.Empty;
+            if (item.RecurrenceType == Anniversary) return AnniversaryRules.Caption(AnniversaryRules.Origin(item), item.TargetDate);
             if (item.RecurrenceType == Weekly)
             {
                 string[] days = { "周日", "周一", "周二", "周三", "周四", "周五", "周六" };

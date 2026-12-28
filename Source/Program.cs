@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -167,6 +167,9 @@ namespace LittleCountdown
                 GameEventTestSuite.Run();
                 CodexDeadlineTests.Run();
                 CountdownRegressionTests.Run();
+                AnniversaryTests.Run();
+                IcsSubscriptionTests.Run();
+                ReleaseUpdateTests.Run();
 
                 Console.WriteLine("SELF_TEST_OK");
                 return 0;

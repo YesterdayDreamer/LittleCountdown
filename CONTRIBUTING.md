@@ -4,6 +4,12 @@
 
 涉及桌面行为时，在有图形桌面的本机运行 `powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\Tests\Test-Desktop.ps1`。测试窗口位于单独创建的非交互桌面。另请实机检查 Win+D、主动隐藏、休眠唤醒和多显示器切换。
 
+## 准备发布
+
+运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Tools\Set-Repository.ps1 -Owner USERNAME`，将 `USERNAME` 换成仓库所有者的公开名称。脚本会把下载入口指向本仓库的 Releases，并写入 `Source/GitHubOwner.txt`。重新编译后程序只检查指定仓库的正式版。此脚本不会登录、创建仓库或上传文件。
+
+没有配置仓库时可正常离线使用。GitHub Actions 在对应仓库构建时可用 `GITHUB_REPOSITORY` 自动识别所有者。无绑定的本地构建也支持在程序旁放置 `GitHubOwner.txt`，填写所有者名称后重启程序。
+
 ## 公共代码
 
 小倒数和游戏日历分别构建。两个仓库各自保存 [共享文件清单](SharedFiles.txt) 中的一份源码，修改后把对应改动同步到另一边。执行 `.\Tests\Compare-Shared.ps1 -OtherRepository ..\GameCalendar` 可以检查差异。目录和插件接入放在各自的 `GameEventCatalog.cs`。

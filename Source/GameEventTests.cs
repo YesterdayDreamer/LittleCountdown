@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -271,25 +271,38 @@ namespace LittleCountdown
             service.ReplaceCacheForTest(cache);
             if (!service.GetSnapshot().Events[0].IsStale) throw new Exception("stale cache flag failed");
 
+            var legacyServers = new Dictionary<string, string> { { GameIds.Genshin, "JP" } };
+            if (GameIds.BuiltIn.Any(game => game != GameIds.BlueArchive && !GameServerOptions.ForGame(game).SequenceEqual(new[] { "CN" })) ||
+                !GameServerOptions.ForGame(GameIds.BlueArchive).SequenceEqual(GameServerOptions.AllServers))
+                throw new Exception("server catalog mismatch");
+            if (service.GetSnapshotForDisplay(new[] { GameIds.Genshin }, legacyServers).Events.Count != 0 ||
+                service.ShouldRefresh(new[] { GameIds.Genshin }, legacyServers, 6, DateTime.Now))
+                throw new Exception("unsupported region must not receive cache, weekly events or network requests");
+            if (service.ShouldRefresh(new[] { GameIds.BlueArchive },
+                new Dictionary<string, string> { { GameIds.BlueArchive, "JP" } },
+                new Dictionary<string, string> { { GameIds.BlueArchive, "bluearchive-official" } }, 6, DateTime.Now))
+                throw new Exception("a CN-only selection must not subscribe to other feeds");
             GameEvent serverEvent = duplicateEvents[0].Clone(false);
+            serverEvent.Game = GameIds.BlueArchive;
+            serverEvent.Source = "bluearchive-gamekee";
             serverEvent.Server = "JP";
             GameEventCacheData serverCache = new GameEventCacheData();
             serverCache.Records.Add(new GameEventCacheRecord
             {
-                Game = GameIds.Genshin,
+                Game = GameIds.BlueArchive,
                 Server = "JP",
                 FetchedAt = DateTime.Now,
                 Source = "server-test",
-                Selection = GameEventSourceOptions.DefaultForGame(GameIds.Genshin),
+                Selection = GameEventSourceOptions.DefaultForGame(GameIds.BlueArchive),
                 Events = new List<GameEvent> { serverEvent }
             });
             service.ReplaceCacheForTest(serverCache);
-            GameEventSyncSnapshot serverSnapshot = service.GetSnapshot(new[] { GameIds.Genshin },
-                new Dictionary<string, string> { { GameIds.Genshin, "JP" } });
+            GameEventSyncSnapshot serverSnapshot = service.GetSnapshot(new[] { GameIds.BlueArchive },
+                new Dictionary<string, string> { { GameIds.BlueArchive, "JP" } });
             if (serverSnapshot.Events.Count != 1 || serverSnapshot.Events[0].Server != "JP") throw new Exception("server filter failed");
             service.SetCompleted(serverEvent.Id, true);
-            if (!service.GetSnapshot(new[] { GameIds.Genshin },
-                new Dictionary<string, string> { { GameIds.Genshin, "JP" } }).Events[0].IsCompleted)
+            if (!service.GetSnapshot(new[] { GameIds.BlueArchive },
+                new Dictionary<string, string> { { GameIds.BlueArchive, "JP" } }).Events[0].IsCompleted)
                 throw new Exception("game event completion failed");
             if (service.GetSnapshot(new string[0], new Dictionary<string, string>()).Events.Count != 0)
                 throw new Exception("empty game selection failed");

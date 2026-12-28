@@ -1,0 +1,50 @@
+name: 信息源问题
+description: 反馈缺失、重复、时间不准或日历订阅同步失败。
+title: "[来源] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        此处内容将公开。请勿粘贴个人配置、完整日志、私人订阅地址或令牌。请先遮住截图里的账号和个人日程。
+  - type: input
+    id: version
+    attributes:
+      label: 应用版本
+      description: 例如 小倒数 2.6.0，请注明便携版或自行编译。
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: 游戏或日历及区服
+      description: 例如蔚蓝档案日服。个人日历请用化名。
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: 来源名称
+      description: 列出已启用的相关来源，若为自定义订阅请说明格式，省略私人网址。
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: 同步时间与时区
+      description: 填写最近尝试和上次成功时间，注明当地时区。
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 问题详情
+      description: 请列出示例活动名和期次、程序显示的时间、预期时间，区分活动结束、商店关闭和领奖截止。同步失败可提供脱敏的错误提示。
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: 公开依据或最小示例
+      description: 可以附上官方公告链接或虚构的少量订阅数据。
+    validations:
+      required: false

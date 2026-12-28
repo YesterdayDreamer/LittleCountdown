@@ -17,6 +17,7 @@
 **/countdowns*.json*
 **/game-events-cache.json*
 **/codex-deadlines.json*
+**/ics-subscriptions.json*
 # Build and test output
 [Bb]in/
 [Oo]bj/
