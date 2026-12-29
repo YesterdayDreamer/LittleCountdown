@@ -207,10 +207,13 @@ namespace LittleCountdown
             List<GameEvent> askEvents = ArknightsPrtsAskParser.Parse(
                 "{\"query\":{\"results\":{\"奇象巡展\":{\"printouts\":{\"名称\":[{\"fulltext\":\"奇象巡展\"}],\"活动开始时间cn\":[{\"timestamp\":\"1786176000\"}],\"活动结束时间cn\":[{\"timestamp\":\"1788465540\"}],\"兑换结束时间cn\":[{\"timestamp\":\"1788724740\"}]}}}}}",
                 GameIds.Arknights, "test-prts-ask", "https://prts.wiki/w/");
+            // CN deadlines are displayed in the local time zone of the running application.
+            var activityEnd = new DateTimeOffset(2026, 9, 4, 3, 59, 0, TimeSpan.FromHours(8)).LocalDateTime;
+            var shopEnd = new DateTimeOffset(2026, 9, 7, 3, 59, 0, TimeSpan.FromHours(8)).LocalDateTime;
             if (askEvents.Count != 2 || !askEvents.Any(delegate(GameEvent item)
-                { return item.Title == "奇象巡展" && item.EndAt.Value.Day == 4; }) ||
+                { return item.Title == "奇象巡展" && item.EndAt == activityEnd; }) ||
                 !askEvents.Any(delegate(GameEvent item)
-                { return item.Category == GameEventCategories.Shop && item.EndAt.Value.Day == 7; }))
+                { return item.Category == GameEventCategories.Shop && item.EndAt == shopEnd; }))
                 throw new Exception("arknights ASK parser failed");
 
             List<GameEvent> rewardCycle = new List<GameEvent>();
