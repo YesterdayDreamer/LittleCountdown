@@ -2,14 +2,18 @@
 
 **[下载 Windows x64 便携版](https://github.com/yesterdaydreamer/LittleCountdown/releases/latest)** · [v2.6.0 发布说明](docs/releases/v2.6.0.md) · [GPL-3.0-only](LICENSE) · [English](README.en.md)
 
-小倒数是一张常驻 Windows 桌面的倒数清单。你可以只用它记自己的事，也可以把订阅日历、游戏活动和 Codex 周限额重置加进来，和个人待办一起**按剩余时间分组**。
+晚上九点，看到「明天下午三点交材料」，总觉得还有一整天。仔细一算，只剩 **18 个小时**，中间还得睡一觉。
+
+小倒数最初是给 DDL 战士做的。这张清单常驻 Windows 桌面，替你算好每件事还剩多久。按剩余时间分组后，24 小时内到期的事就排在最前面。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/preview-dark.png">
-  <img src="docs/preview.png" width="582" alt="小倒数周视图，今天有项目周会和取快递，三天内还有交材料、Codex 周限额重置、明日方舟商店关闭和绝区零前瞻节目">
+  <img src="docs/preview.png" width="582" alt="小倒数周视图，项目周会和取快递在 24 小时内，交材料、游戏活动和 Codex 周限额重置在 3 天内">
 </picture>
 
-图中的周会、取快递、交材料和 Codex 重置时间是示例。《明日方舟》的活动商店和《绝区零》的前瞻节目来自实际同步的日程。
+图中「24 小时内」只有周会和取快递两件事。个人倒数和 Codex 重置时间是示例，《明日方舟》的活动商店和《绝区零》的前瞻节目来自实际同步。
+
+只记个人待办时，小倒数可以完全离线使用。想把更多安排放在一起看，还可以接入订阅日历、游戏活动和 Codex 周限额重置时间。
 
 ## 记一件自己的事
 

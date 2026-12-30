@@ -2,14 +2,18 @@
 
 **[Windows x64 download](https://github.com/yesterdaydreamer/LittleCountdown/releases/latest)** · [v2.6.0 notes (中文)](docs/releases/v2.6.0.md) · [GPL-3.0-only](LICENSE) · [简体中文](README.md)
 
-A Windows desktop widget that shows how much time you have left. Keep personal reminders, read-only calendar events, game deadlines and Codex quota resets in one list. You can use personal countdowns entirely offline.
+At 9 pm, “due tomorrow at 3 pm” can still sound like a whole day away. That leaves **18 hours**, and you’ll probably want to sleep through a few of them.
+
+LittleCountdown started as a Windows desktop checklist for people who tend to leave things to the last minute. It shows how much time is left for each task. In the grouped view, tasks due within 24 hours appear at the top.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/preview-dark.png">
-  <img src="docs/preview.png" width="582" alt="The weekly view groups errands, a quota reset and game deadlines by time remaining">
+  <img src="docs/preview.png" width="582" alt="LittleCountdown groups a meeting and a package pickup under the next 24 hours, with paperwork, game events and a Codex quota reset due within three days">
 </picture>
 
-Personal reminders and the quota reset are examples. The game events came from live subscriptions.
+The personal reminders and Codex quota reset are examples. The Arknights event shop and Zenless Zone Zero preview stream came from live feeds.
+
+Personal countdowns work entirely offline. You can also add read-only calendar subscriptions, game events and Codex quota resets to the same list.
 
 ## Get started
 
