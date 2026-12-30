@@ -2,9 +2,9 @@
 
 **[下载 Windows x64 便携版](https://github.com/yesterdaydreamer/LittleCountdown/releases/latest)** · [v2.6.0 发布说明](docs/releases/v2.6.0.md) · [GPL-3.0-only](LICENSE) · [English](README.en.md)
 
-晚上九点，看到「明天下午三点交材料」，总觉得还有一整天。仔细一算，只剩 **18 个小时**，中间还得睡一觉。
+你是不是也当过这样的 DDL 战士？周一看到群里的通知，心想「周五才交报告，还早呢」，顺手把消息收藏了。周四晚上，群里突然有人问了句「你们都交了吗？」你这才想起来，**报告还一个字都没写**。
 
-小倒数最初是给 DDL 战士做的。这张清单常驻 Windows 桌面，替你算好每件事还剩多久。按剩余时间分组后，24 小时内到期的事就排在最前面。
+收藏消息是怕忘，偏偏一忙起来，连翻收藏夹这件事也忘了。小倒数干脆把截止时间放在 Windows 桌面上。收到通知时记下交报告的时间，之后每天打开电脑，都能顺便瞄一眼还剩多久。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/preview-dark.png">

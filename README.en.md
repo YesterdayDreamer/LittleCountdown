@@ -2,9 +2,9 @@
 
 **[Windows x64 download](https://github.com/yesterdaydreamer/LittleCountdown/releases/latest)** · [v2.6.0 notes (中文)](docs/releases/v2.6.0.md) · [GPL-3.0-only](LICENSE) · [简体中文](README.md)
 
-At 9 pm, “due tomorrow at 3 pm” can still sound like a whole day away. That leaves **18 hours**, and you’ll probably want to sleep through a few of them.
+Ever see “Report due Friday” in the group chat on Monday and save the message for later? On Thursday night, a friend texts to ask if you’ve turned it in. That’s when you remember **you haven’t written a word**.
 
-LittleCountdown started as a Windows desktop checklist for people who tend to leave things to the last minute. It shows how much time is left for each task. In the grouped view, tasks due within 24 hours appear at the top.
+The trouble with saving a message is remembering to look at it again. LittleCountdown keeps the deadline on your Windows desktop. Enter it once and you’ll see how much time you have left each time you sit down at your computer.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/preview-dark.png">
