@@ -3,3 +3,4 @@
 *.ico binary
 *.jpg binary
 *.ps1 text eol=crlf
+examples/*.ics -text
